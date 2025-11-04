@@ -4,8 +4,11 @@ Aplicación web moderna construida con Vue.js 3 y TypeScript para verificar los 
 
 ## ✨ Características
 
-- 🎲 **Verificación en tiempo real** - Comprueba múltiples números de lotería simultáneamente
+- 🎲 **Verificación automática en tiempo real** - Los resultados se actualizan automáticamente al agregar números
+- 💰 **Gestión de importes jugados** - Especifica cuánto has jugado por cada número (décimo completo, papeleta, compartido)
+- 📊 **Análisis financiero completo** - Visualiza total jugado, total premios y balance (ganancia/pérdida)
 - 🏆 **Premios visuales** - Diseño elegante con diferentes estilos para cada categoría de premio
+- 🎯 **Botones de importe rápido** - Accesos directos para 3€ (papeleta), 20€ (décimo), 10€ (medio), 5€ (cuarto)
 - 📱 **Responsive** - Diseño adaptado para móviles, tablets y escritorio
 - ⚡ **Rápido y moderno** - Construido con Vite para desarrollo ultrarrápido
 - 🔒 **TypeScript** - Código type-safe para mayor fiabilidad
@@ -44,31 +47,43 @@ La aplicación estará disponible en `http://localhost:5173` (o el siguiente pue
 npm run build
 
 # Previsualizar la build de producción
-npm run preview
-```
-
 ## 🎯 Uso
 
-1. Introduce tus números de lotería (5 dígitos) en el campo de texto
-2. Puedes agregar múltiples números separados por espacios, comas o saltos de línea
-3. Haz clic en "Comprobar Números" para verificar los premios
-4. Los resultados se mostrarán con códigos de color según el tipo de premio:
-   - 🥇 **Dorado** - El Gordo
-   - 🥈 **Plateado** - Segundo Premio
-   - 🥉 **Bronce** - Tercer Premio
+1. **Agregar números**: Introduce el número de lotería (5 dígitos) y el importe jugado
+2. **Importes rápidos**: Usa los botones para seleccionar rápidamente:
+   - 3€ para papeletas
+   - 20€ para décimo completo
+   - 10€ para medio décimo
+   - 5€ para cuarto de décimo
+3. **Comprobación automática**: Los resultados se actualizan automáticamente al agregar números
+4. **Gestionar lista**: Agrega múltiples números y elimina los que no necesites
+5. **Ver resultados**: Revisa el análisis completo con:
+   - Total jugado
+   - Total de premios obtenidos
+   - Balance (ganancia o pérdida neta)
+   - Detalle por número con beneficio individual
+
+### Códigos de Color de Premios:
+- 🥇 **Dorado** - El Gordo (400.000€)
+- 🥈 **Plateado** - Segundo Premio (125.000€)
+- 🥉 **Bronce** - Tercer Premio (50.000€)
+- 💎 **Turquesa** - Cuarto y Quinto Premio
+- 🌿 **Verde** - Otros premios
+- ⚪ **Gris** - Sin premioPremio
    - 💎 **Turquesa** - Cuarto y Quinto Premio
    - 🌿 **Verde** - Otros premios
-   - ⚪ **Gris** - Sin premio
-
-## 🛠️ Tecnologías
-
-- **Vue.js 3** - Framework JavaScript progresivo
-- **TypeScript** - Superset tipado de JavaScript
-- **Vite** - Build tool de próxima generación
-- **API Oficial** - Loterías y Apuestas del Estado
-
-## 📁 Estructura del Proyecto
-
+```
+src/
+├── components/
+│   └── LotteryChecker.vue    # Componente principal de verificación con gestión de importes
+├── services/
+│   └── lotteryApi.ts          # Servicio de API para consultar premios
+├── types/
+│   └── lottery.ts             # Definiciones de tipos TypeScript (NumberEntry, PrizeResult, etc.)
+├── App.vue                    # Componente raíz con layout principal
+├── main.ts                    # Punto de entrada de la aplicación
+├── env.d.ts                   # Declaraciones de tipos para módulos Vue
+└── style.css                  # Estilos globales
 ```
 src/
 ├── components/
