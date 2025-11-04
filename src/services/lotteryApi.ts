@@ -66,14 +66,16 @@ async function checkSingleNumber(number: string, amountBet: number): Promise<Pri
     // Procesar premios si existen
     if (data.premios && data.premios.length > 0) {
       const mainPrize = data.premios[0]
-      const prizeAmount = mainPrize.euros || 0
-      return {
-        number,
-        amountBet,
-        hasPrize: true,
-        prizeAmount,
-        prizeDescription: mainPrize.premio || 'Premio',
-        netProfit: prizeAmount - amountBet
+      if (mainPrize) {
+        const prizeAmount = mainPrize.euros || 0
+        return {
+          number,
+          amountBet,
+          hasPrize: true,
+          prizeAmount,
+          prizeDescription: mainPrize.premio || 'Premio',
+          netProfit: prizeAmount - amountBet
+        }
       }
     }
 
