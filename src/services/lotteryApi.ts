@@ -13,14 +13,16 @@ export async function checkLotteryNumbers(numbers: LotteryNumber[]): Promise<Pri
 
   for (const lotteryNum of numbers) {
     try {
-      const result = await checkSingleNumber(lotteryNum.number)
+      const result = await checkSingleNumber(lotteryNum.number, lotteryNum.amountBet)
       results.push(result)
     } catch (error) {
       results.push({
         number: lotteryNum.number,
+        amountBet: lotteryNum.amountBet,
         hasPrize: false,
         prizeAmount: 0,
-        prizeDescription: 'Error al consultar'
+        prizeDescription: 'Error al consultar',
+        netProfit: -lotteryNum.amountBet
       })
     }
   }
@@ -31,7 +33,7 @@ export async function checkLotteryNumbers(numbers: LotteryNumber[]): Promise<Pri
 /**
  * Consulta un único número en la API
  */
-async function checkSingleNumber(number: string): Promise<PrizeResult> {
+async function checkSingleNumber(number: string, amountBet: number): Promise<PrizeResult> {
   try {
     // Construir URL para la API de Loterías y Apuestas del Estado
     const url = `${API_BASE_URL}?numero=${number}&anyo=${NAVIDAD_YEAR}&sorteo=NAVIDAD`
@@ -53,20 +55,25 @@ async function checkSingleNumber(number: string): Promise<PrizeResult> {
     if (data.error) {
       return {
         number,
+        amountBet,
         hasPrize: false,
         prizeAmount: 0,
-        prizeDescription: 'No premiado'
+        prizeDescription: 'No premiado',
+        netProfit: -amountBet
       }
     }
 
     // Procesar premios si existen
     if (data.premios && data.premios.length > 0) {
       const mainPrize = data.premios[0]
+      const prizeAmount = mainPrize.euros || 0
       return {
         number,
+        amountBet,
         hasPrize: true,
-        prizeAmount: mainPrize.euros || 0,
-        prizeDescription: mainPrize.premio || 'Premio'
+        prizeAmount,
+        prizeDescription: mainPrize.premio || 'Premio',
+        netProfit: prizeAmount - amountBet
       }
     }
 
@@ -74,18 +81,22 @@ async function checkSingleNumber(number: string): Promise<PrizeResult> {
     if (data.premio && data.premio > 0) {
       return {
         number,
+        amountBet,
         hasPrize: true,
         prizeAmount: data.premio,
-        prizeDescription: 'Premio'
+        prizeDescription: 'Premio',
+        netProfit: data.premio - amountBet
       }
     }
 
     // Sin premio
     return {
       number,
+      amountBet,
       hasPrize: false,
       prizeAmount: 0,
-      prizeDescription: 'No premiado'
+      prizeDescription: 'No premiado',
+      netProfit: -amountBet
     }
 
   } catch (error) {
