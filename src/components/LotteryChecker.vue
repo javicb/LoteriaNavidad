@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { LotteryNumber, PrizeResult } from '../types/lottery'
 import { checkLotteryNumbers } from '../services/lotteryApi'
 
@@ -113,6 +113,27 @@ const getPrizeClass = (prize: string) => {
   if (prize.includes('Quinto')) return 'prize-quinto'
   return 'prize-other'
 }
+
+// Configurar comprobación automática cada 5 minutos
+let autoCheckInterval: number | null = null
+const AUTO_CHECK_INTERVAL = 5 * 60 * 1000 // 5 minutos en milisegundos
+
+onMounted(() => {
+  // Iniciar comprobación automática
+  autoCheckInterval = window.setInterval(() => {
+    if (entries.value.length > 0 && !loading.value) {
+      console.log('🔄 Comprobación automática cada 5 minutos')
+      checkNumbers()
+    }
+  }, AUTO_CHECK_INTERVAL)
+})
+
+onUnmounted(() => {
+  // Limpiar el intervalo cuando el componente se desmonte
+  if (autoCheckInterval !== null) {
+    clearInterval(autoCheckInterval)
+  }
+})
 </script>
 
 <template>
