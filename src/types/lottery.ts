@@ -14,11 +14,7 @@ export interface PrizeResult {
 }
 
 export interface LotteryApiResponse {
-  error?: string
-  numero?: string
-  premio?: number
-  premios?: Array<{
-    premio: string
-    euros: number
-  }>
+  hasPrize: boolean
+  prizeAmount: number
+  prizeDescription: string
 }

@@ -1,6 +1,8 @@
 import type { LotteryNumber, PrizeResult, LotteryApiResponse } from '../types/lottery'
 
-const API_BASE_URL = 'https://www.loteriasyapuestas.es/servicios/buscadorSorteos'
+const API_BASE_URL = 'https://elpais.com/loteria-de-navidad/numeros'
+// Usar proxy CORS para evitar bloqueos
+const CORS_PROXY = 'https://api.allorigins.win/raw?url='
 
 // Año del sorteo de Navidad
 const NAVIDAD_YEAR = 2025
@@ -35,59 +37,30 @@ export async function checkLotteryNumbers(numbers: LotteryNumber[]): Promise<Pri
  */
 async function checkSingleNumber(number: string, amountBet: number): Promise<PrizeResult> {
   try {
-    // Construir URL para la API de Loterías y Apuestas del Estado
-    const url = `${API_BASE_URL}?numero=${number}&anyo=${NAVIDAD_YEAR}&sorteo=NAVIDAD`
+    // Construir URL para la API de El País con proxy CORS
+    const targetUrl = `${API_BASE_URL}/${number}/`
+    const url = `${CORS_PROXY}${encodeURIComponent(targetUrl)}`
     
     const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json'
-      }
+      method: 'GET'
     })
 
     if (!response.ok) {
       throw new Error('Error en la respuesta de la API')
     }
 
-    const data: LotteryApiResponse = await response.json()
+    const html = await response.text()
+    const data = parseElPaisResponse(html, number)
 
-    // Verificar si hay error en la respuesta
-    if (data.error) {
-      return {
-        number,
-        amountBet,
-        hasPrize: false,
-        prizeAmount: 0,
-        prizeDescription: 'No premiado',
-        netProfit: -amountBet
-      }
-    }
-
-    // Procesar premios si existen
-    if (data.premios && data.premios.length > 0) {
-      const mainPrize = data.premios[0]
-      if (mainPrize) {
-        const prizeAmount = mainPrize.euros || 0
-        return {
-          number,
-          amountBet,
-          hasPrize: true,
-          prizeAmount,
-          prizeDescription: mainPrize.premio || 'Premio',
-          netProfit: prizeAmount - amountBet
-        }
-      }
-    }
-
-    // Si hay premio directo
-    if (data.premio && data.premio > 0) {
+    // Procesar resultado
+    if (data.hasPrize) {
       return {
         number,
         amountBet,
         hasPrize: true,
-        prizeAmount: data.premio,
-        prizeDescription: 'Premio',
-        netProfit: data.premio - amountBet
+        prizeAmount: data.prizeAmount,
+        prizeDescription: data.prizeDescription,
+        netProfit: data.prizeAmount - amountBet
       }
     }
 
@@ -105,6 +78,29 @@ async function checkSingleNumber(number: string, amountBet: number): Promise<Pri
     console.error(`Error checking number ${number}:`, error)
     throw error
   }
+}
+
+/**
+ * Parsea la respuesta HTML de El País
+ */
+function parseElPaisResponse(html: string, number: string): { hasPrize: boolean; prizeAmount: number; prizeDescription: string } {
+  // Buscar si el número está premiado
+  const noPremiadoMatch = html.match(/no ha sido premiado|sin premio/i)
+  if (noPremiadoMatch) {
+    return { hasPrize: false, prizeAmount: 0, prizeDescription: 'No premiado' }
+  }
+
+  // Buscar el premio
+  const prizeMatch = html.match(/([\d.,]+)\s*€/)
+  const descriptionMatch = html.match(/(Primer Premio|Segundo Premio|Tercer Premio|Cuarto Premio|Quinto Premio|Pedrea|Reintegro|Aproximación|Centena)/i)
+  
+  if (prizeMatch) {
+    const prizeAmount = parseFloat(prizeMatch[1].replace(/\./g, '').replace(',', '.'))
+    const description = descriptionMatch ? descriptionMatch[1] : 'Premiado'
+    return { hasPrize: true, prizeAmount, prizeDescription: description }
+  }
+
+  return { hasPrize: false, prizeAmount: 0, prizeDescription: 'No premiado' }
 }
 
 /**
