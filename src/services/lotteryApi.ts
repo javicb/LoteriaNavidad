@@ -1,4 +1,4 @@
-import type { LotteryNumber, PrizeResult, LotteryApiResponse } from '../types/lottery'
+import type { LotteryNumber, PrizeResult } from '../types/lottery'
 
 const API_BASE_URL = 'https://elpais.com/loteria-de-navidad/numeros'
 // Usar proxy CORS para evitar bloqueos
@@ -50,7 +50,7 @@ async function checkSingleNumber(number: string, amountBet: number): Promise<Pri
     }
 
     const html = await response.text()
-    const data = parseElPaisResponse(html, number)
+    const data = parseElPaisResponse(html)
 
     // Procesar resultado
     if (data.hasPrize) {
@@ -83,7 +83,7 @@ async function checkSingleNumber(number: string, amountBet: number): Promise<Pri
 /**
  * Parsea la respuesta HTML de El País
  */
-function parseElPaisResponse(html: string, number: string): { hasPrize: boolean; prizeAmount: number; prizeDescription: string } {
+function parseElPaisResponse(html: string): { hasPrize: boolean; prizeAmount: number; prizeDescription: string } {
   // Buscar si el número está premiado
   const noPremiadoMatch = html.match(/no ha sido premiado|sin premio/i)
   if (noPremiadoMatch) {
